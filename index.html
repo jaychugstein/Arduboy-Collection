@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Jay Chugstein Collection for Arduboy</title>
+<meta name="description" content="An all-in-one flasher that puts all 15 of my games on your Arduboy FX or FX-C. It does not save your old games and data.">
+<meta property="og:title" content="The Jay Chugstein Collection for Arduboy"><meta property="og:description" content="15 games. Plug it in, click once, play."><meta property="og:image" content="https://jaychugstein.github.io/Arduboy-Collection/images/start.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3'/><path d='M5 3v10l8-5z' fill='%23fff'/></svg>">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light;--ink:#0c0c0d;--soft:#5a5b60;--paper:#f3f2ee;--go:#0c0c0d}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 20px 70px}
+p,h1,h2{margin:0}a{color:inherit}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:center}
+#screen{display:block;width:100%;border-radius:22px;background:#000;padding:18px;box-shadow:0 18px 40px #0003}
+#screen canvas{display:block;width:100%;image-rendering:pixelated;border-radius:4px}
+h1{font-size:clamp(38px,5.4vw,60px);line-height:1.02;letter-spacing:-.03em;font-weight:800}
+.top p{margin-top:14px}
+button{font:inherit;font-weight:700;line-height:1.1;min-height:56px;padding:0 28px;border:0;border-radius:14px;background:var(--go);color:#fff;cursor:pointer}
+button:hover{background:#333}button:disabled{background:#b9b8b3;cursor:default}
+button.plain{background:#e3e1da;color:var(--ink)}button.plain:hover{background:#d6d3ca}
+:focus-visible{outline:3px solid #1664ff;outline-offset:3px}
+#go{margin-top:24px;font-size:21px;min-height:64px;padding:0 34px}
+.note{color:var(--soft);font-size:16px}
+.warn{border-left:5px solid #d23b1f;padding:2px 0 2px 14px;font-size:17px}
+.love{max-width:44em}.love p+p{margin-top:12px}
+#no{background:#ffe07a;border-radius:12px;padding:12px 16px;font-size:17px}
+.steps{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid var(--ink);padding-top:12px}
+.steps li::before{content:counter(s);font-weight:800;font-size:30px;line-height:1.15;display:block}
+.steps b,.games b{display:block}.steps span,.games span{color:var(--soft)}
+h2{font-size:30px;letter-spacing:-.02em;margin:60px 0 18px}
+.games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+.games a{text-decoration:none;display:block;border-radius:10px}.games a:hover b{text-decoration:underline}
+.games img{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000;border:8px solid #000;border-radius:10px;margin-bottom:8px}
+.games span{font-size:16px}
+details{border-top:1px solid #cfcdc6;padding:14px 0}summary{cursor:pointer;font-weight:700}details p{margin-top:8px;color:#33343a}
+footer{margin-top:44px;color:var(--soft);font-size:16px}
+dialog{border:0;border-radius:22px;padding:30px;width:min(520px,92vw);color:inherit;background:#fff}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px}
+#bar{height:18px;border-radius:9px;background:#e3e1da;overflow:hidden;margin-top:20px}#bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+#tell{margin:14px 0 0;padding-left:24px}#tell li{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#more{margin-top:18px;border:0;padding:0;font-size:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:170px;overflow:auto;background:#f3f2ee;padding:10px;border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr);gap:26px}.steps{grid-template-columns:minmax(0,1fr);margin-top:40px;gap:20px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.games span{display:none}.games img{border-width:5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<section class="top">
+<div id="screen"><canvas width="128" height="64" role="img" aria-label="ARDUBOY. The Jay Chugstein Collection."></canvas></div>
+<div><h1>15 games.<br>One click.</h1>
+<p>An all-in-one flasher for the Arduboy FX and FX-C. It puts my whole collection on there, for free.</p>
+<button id="go">Put it on my Arduboy</button>
+<p id="no" hidden></p>
+<p class="warn"><b>This wipes the games and saves on it now.</b> It doesn’t back them up for you. <a href="#backup">Want to keep them?</a></p></div>
+</section>
+<ol class="steps">
+<li><b>Plug in your Arduboy</b><span>Use a USB cable, switch it on, and leave it on the first screen.</span></li>
+<li><b>Click the button</b><span>Your browser asks which device. Pick the Arduboy. It’s often called “Arduino Leonardo”.</span></li>
+<li><b>Wait a couple of minutes</b><span>Then switch it off and on. Press right twice for the games, up and down to pick one, and B to play.</span></li>
+</ol>
+<section class="love"><h2>These are my babies</h2>
+<p>A priest in a cannon. A rubber duck with a suit and no plan. A fortune teller who’s a bit too sure of himself. I love every one of them, and I fussed over them right down to single dots. They’re games, but to me they’re also my works of art.</p>
+<p>They’ve been living in fifteen different places. I wanted them home together.</p></section>
+<h2>Meet them</h2>
+<ul class="games">
+<li><a href="https://github.com/jaychugstein/The-Great-Zandor"><img src="images/The-Great-Zandor.png" width="512" height="256" alt="" loading="lazy"><b>The Great Zandor</b><span>He has 21 questions, and he sees all.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Cryptid-Cam"><img src="images/Cryptid-Cam.png" width="512" height="256" alt="" loading="lazy"><b>Cryptid Cam</b><span>Photograph Bigfoot, Nessie and an alien.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Escape-From-Earth"><img src="images/Escape-From-Earth.png" width="512" height="256" alt="" loading="lazy"><b>Escape From Earth</b><span>Fly a saucer through one long getaway.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Tire-Tester"><img src="images/Tire-Tester.png" width="512" height="256" alt="" loading="lazy"><b>Tire Tester</b><span>Pick a tire, rev him up and let go.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Pocket-Panfish"><img src="images/Pocket-Panfish.png" width="512" height="256" alt="" loading="lazy"><b>Pocket Panfish</b><span>Help a loon win a fishing derby.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Buck-Off"><img src="images/Buck-Off.png" width="512" height="256" alt="" loading="lazy"><b>Buck Off</b><span>Stay on Bucky the Bull.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Pocket-Rocket"><img src="images/Pocket-Rocket.png" width="512" height="256" alt="" loading="lazy"><b>Pocket Rocket</b><span>Land softly, 100 times, around the world.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Puck-The-Duck"><img src="images/Puck-The-Duck.png" width="512" height="256" alt="" loading="lazy"><b>Puck the Duck</b><span>Drop a rubber duck and hope.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Billy-Grahams-Bible-Blaster"><img src="images/Billy-Grahams-Bible-Blaster.png" width="512" height="256" alt="" loading="lazy"><b>Billy Graham's Bible Blaster</b><span>Lob bibles at a crowd crossing the street.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Size-Matters"><img src="images/Size-Matters.png" width="512" height="256" alt="" loading="lazy"><b>Size Matters</b><span>Which one is bigger? Are you sure?</span></a></li>
+<li><a href="https://github.com/jaychugstein/Past-Future"><img src="images/Past-Future.png" width="512" height="256" alt="" loading="lazy"><b>Past Future</b><span>Type in your birthday. Meet the Oracle.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Balloon-Babe"><img src="images/Balloon-Babe.png" width="512" height="256" alt="" loading="lazy"><b>Balloon Babe</b><span>Jump on the pump, then watch it fly.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Come-On-Down"><img src="images/Come-On-Down.png" width="512" height="256" alt="" loading="lazy"><b>Come On Down</b><span>A chain of game-show games.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Cannon-Father"><img src="images/Cannon-Father.png" width="512" height="256" alt="" loading="lazy"><b>Cannon Father</b><span>Fire a priest as far as you can.</span></a></li>
+<li><a href="https://github.com/jaychugstein/Minecart-Mayhem"><img src="images/Minecart-Mayhem.png" width="512" height="256" alt="" loading="lazy"><b>Minecart Mayhem</b><span>Jump the gaps and race to the exit.</span></a></li>
+</ul>
+<h2>Questions</h2>
+<details><summary>How do I get back to the menu from a game?</summary><p>Hold up and down together for about two seconds. Or just switch it off and on.</p></details>
+<details><summary>Which Arduboys does it work on?</summary><p>The Arduboy FX and FX-C. They have a chip that holds lots of games. The first Arduboy doesn’t, so it can only hold one at a time.</p></details>
+<details id="backup"><summary>Can I keep my old games and saves?</summary><p>Not with this page. Back them up first with <a href="https://github.com/MrBlinky/Arduboy-Python-Utilities">Mr.Blinky’s Arduboy Python Utilities</a>. If you only want the games that came with it, the <a href="https://bateske.github.io/ArduboyWebFlasher/">Arduboy Web Flasher</a> can put those back any time, but not your old scores.</p></details>
+<details><summary>Which browser do I need?</summary><p>Chrome or Edge, on a computer. Safari, Firefox and phones can’t talk to USB devices this way.</p></details>
+<details><summary>It can’t find my Arduboy.</summary><p>Try another USB cable first, because some only charge. Then switch the Arduboy off, hold down, and switch it on. That always opens its menu.</p></details>
+<details><summary>What if it stops halfway?</summary><p>Nothing’s broken. The part that starts your Arduboy is never touched. Switch it off and on, and do it again.</p></details>
+<section class="love"><h2>Thank you, Arduboy</h2>
+<p>None of this exists without Kevin Bates, who made the Arduboy and shared how it works, or Mr.Blinky, who worked out the memory chip and menu that let it hold so many games. This is a love letter to their work, not a replacement for it.</p>
+<p>If you don’t have an Arduboy yet, get a real one from <a href="https://www.arduboy.com">arduboy.com</a>.</p></section>
+<footer>Made with a lot of love by <a href="https://github.com/jaychugstein">Jay Chugstein</a>. This is a fan project. It isn’t made or approved by Arduboy. <a href="https://github.com/jaychugstein/Arduboy-Collection/blob/main/CREDITS.md">Credits</a></footer>
+</main>
+<dialog id="box" aria-labelledby="t"><h2 id="t"></h2><p id="m" aria-live="polite"></p><div id="bar"><i></i></div><ol id="tell" hidden></ol><div class="row"><button id="again" hidden></button><button id="close" class="plain" hidden>Close</button></div><details id="more" hidden><summary>Details</summary><pre id="log"></pre></details></dialog>
+<script src="install.js"></script>
+<script>{
+const $=i=>document.getElementById(i),can='serial' in navigator,cv=document.querySelector('canvas').getContext('2d');
+let frames=null,playing=0,busy=false,next=null;
+/* the opener, on the page */
+function draw(n){const im=cv.createImageData(128,64);for(let k=0;k<1024;k++)for(let b=0;b<8;b++){const o=(((k>>7)*8+b)*128+(k&127))*4,v=frames[n*1024+k]>>b&1?255:0;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255}cv.putImageData(im,0,0)}
+function play(){const me=++playing,N=frames.length/1024,t0=performance.now();(function f(){if(me!==playing)return;const n=Math.min(N-1,Math.floor((performance.now()-t0)/33.3));draw(n);if(n<N-1)requestAnimationFrame(f)})()}
+const ready=fetch('opener.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{frames=new Uint8Array(b);if(matchMedia('(prefers-reduced-motion:reduce)').matches)draw(frames.length/1024-1);else play()}).catch(()=>{const i=new Image();i.onload=()=>cv.drawImage(i,0,0,128,64);i.src='images/start.png'});
+if(!can){$('go').disabled=true;$('no').hidden=false;$('no').innerHTML=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'<b>Open this page on a computer.</b> Phones and tablets can’t do this part.':'<b>Open this page in Chrome or Edge.</b> This browser can’t talk to USB devices.'}
+function show(t,m,{bar=null,tell=null,again=null,close=false,log=false}={}){
+ $('t').textContent=t;$('m').textContent=m;$('bar').hidden=bar===null;if(bar!==null)$('bar').firstChild.style.width=bar*100+'%';
+ $('tell').hidden=!tell;$('tell').innerHTML=(tell||[]).map(x=>'<li>'+x+'</li>').join('');$('again').hidden=!again;$('again').textContent=again||'';$('close').hidden=!close;$('more').hidden=!log;$('log').textContent=LOG.join('\n');if(!$('box').open)$('box').showModal();
+}
+const RETRY=['Switch the Arduboy off. Leave it plugged in.','Hold <b>down</b> and switch it on. You should see its menu.','Click <b>Try again</b>.'];
+async function pick(){
+ let p;try{p=await navigator.serial.requestPort({filters:FILTERS})}
+ catch(e){show('No Arduboy picked','If it wasn’t in the list, try another USB cable, because some only charge. Then:',{tell:RETRY,again:'Try again',close:true});next=pick;return}
+ if(inMenu(p))return run(p);
+ show('One moment','Your Arduboy was in a game. Sending it back to its menu…');await toMenu(p);
+ const q=(await navigator.serial.getPorts()).find(inMenu);if(q)return run(q);
+ show('One more click','Your Arduboy is on its menu now, so the browser has to ask again.',{again:'Pick it again',close:true});next=pick;
+}
+async function run(port){
+ busy=true;let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+ try{
+  show('Getting the games','',{bar:0});const cart=await getCart(x=>show('Getting the games','',{bar:x}));let t0=0;
+  show('Putting them on','Don’t unplug it. This takes a couple of minutes.',{bar:0});
+  const L=await putOn(port,cart,x=>{t0=t0||performance.now();show('Putting them on',`Don’t unplug it. ${Math.round(x*100)}% done.`,{bar:x})});
+  await ready;if(frames){show('Look at your Arduboy!','',{bar:1});await playOn(L,frames,draw)}else await playOn(L,new Uint8Array(0),()=>{});
+  show('It’s on there!','Switch your Arduboy off and on, and play.',{tell:['Press <b>right</b> twice to get to the games.','<b>Up</b> and <b>down</b> pick one, and <b>B</b> plays it.','Hold <b>up and down</b> to get back to the menu.'],close:true});
+ }catch(e){
+  say(e.kind||'error',e.message);const k=e.kind;
+  if(k==='nofx')show('This one can’t hold them',e.message,{close:true,log:true});
+  else if(k==='net'){show('The games didn’t download','Check your internet, then try again. Your Arduboy hasn’t changed.',{again:'Try again',close:true,log:true});next=pick}
+  else{show(k==='menu'?'It isn’t on its menu':'That didn’t finish',k==='menu'?'Let’s put it there:':k==='busy'?'Something else may be using your Arduboy. Close any other Arduboy or Arduino windows. Then:':'Nothing’s broken. Let’s start it again:',{tell:RETRY,again:'Try again',close:true,log:true});next=pick}
+ }finally{busy=false;try{lock?.release()}catch(e){}}
+}
+$('go').onclick=pick;$('again').onclick=()=>next&&next();$('close').onclick=()=>$('box').close();$('screen').onclick=()=>frames&&play();
+$('box').addEventListener('cancel',e=>{if(busy)e.preventDefault()});document.querySelector('.warn a').onclick=()=>$('backup').open=true;addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+}</script></body></html>
