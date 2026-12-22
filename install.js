@@ -1,7 +1,10 @@
 /* Puts the Jay Chugstein Collection on an Arduboy FX or FX-C over USB. By Jay Chugstein. SPDX-License-Identifier: MIT
    It talks to the Arduboy's own menu program (Mr.Blinky's Cathy3K) and only writes to the chip that holds the games.
    That menu program is never touched, so if this is cut short, you can always just run it again. */
-const CART={file:'collection.bin',size:4194304,sha:'bf73d500642f0151c2c6de74769fd974e99e7a4aaf918735ac9b94d5cdc55811'};
+/* The FX and the FX-C wire up that chip differently, so each gets its own copy of the games. tools/make-fx.py makes the FX one */
+const SIZE=4194304,CARTS={
+ 'FX-C':{file:'collection.bin',sha:'bf73d500642f0151c2c6de74769fd974e99e7a4aaf918735ac9b94d5cdc55811'},
+ 'FX':{file:'collection-fx.bin',sha:'95d9a8f1a35b1d05d58a394f5f5948407533839b4869cd5cee7cfbf472439d53'}};
 const BLOCK=65536,C=s=>s.charCodeAt(0),LOG=[];
 /* [maker, the number while it's showing its menu, the number while it's playing a game] */
 const KINDS=[[0x2341,0x0036,0x8036],[0x2A03,0x0036,0x8036],[0x2341,0x0037,0x8037],[0x2A03,0x0037,0x8037],[0x2341,0x0237,0x8237],[0x1B4F,0x9205,0x9206],[0x239A,0x000E,0x800E]];
@@ -41,18 +44,28 @@ class Line{
 }
 const at=p=>[C('A'),p>>8,p&255];
 
-async function getCart(onPart){
- const r=await fetch(CART.file+'?v='+CART.sha.slice(0,8));if(!r.ok)throw new Say('net','The games didn\'t download.');
- const rd=r.body.getReader(),out=new Uint8Array(CART.size);let n=0;
- for(;;){const{value,done}=await rd.read();if(done)break;if(n+value.length>CART.size)throw new Say('net','The games didn\'t download properly.');out.set(value,n);n+=value.length;onPart(n/CART.size)}
+async function getCart(kind,onPart){
+ const CART=CARTS[kind],r=await fetch(CART.file+'?v='+CART.sha.slice(0,8));if(!r.ok)throw new Say('net','The games didn\'t download.');
+ const rd=r.body.getReader(),out=new Uint8Array(SIZE);let n=0;
+ for(;;){const{value,done}=await rd.read();if(done)break;if(n+value.length>SIZE)throw new Say('net','The games didn\'t download properly.');out.set(value,n);n+=value.length;onPart(n/SIZE)}
  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out))].map(b=>b.toString(16).padStart(2,'0')).join('');
- if(n!==CART.size||h!==CART.sha)throw new Say('net','The games didn\'t download properly.');return out;
+ if(n!==SIZE||h!==CART.sha)throw new Say('net','The games didn\'t download properly.');return out;
 }
 
 /* It was playing a game. Opening it at this speed is the Arduboy's signal to go back to its menu */
 async function toMenu(port){say('asking for the menu');try{await port.open({baudRate:1200});await port.close()}catch(e){say('menu',e.message)}await wait(1500)}
 
-async function putOn(port,cart,step){
+/* Which Arduboy is it? Its menu program has to use the chip too, so read that program and see which pin it uses.
+   This only looks. Gives 'FX', 'FX-C' (the Mini is wired the same way) or null if it isn't clear */
+async function which(L){
+ await L.ask([C('A'),0x38,0]);const b=await L.ask([C('g'),0x10,0,C('F')],4096,5000),n={};   // the last 4K, where the menu program lives
+ for(let i=0;i<4096;i+=2){const w=b[i]|b[i+1]<<8;if([0x9859,0x9A59,0x985A,0x9A5A,0x9872,0x9A72].includes(w))n[w]=(n[w]||0)+1}
+ const d1=n[0x9859]&&n[0x9A59],d2=n[0x985A]&&n[0x9A5A],e2=n[0x9872]&&n[0x9A72];say('chip pins',JSON.stringify(n));
+ if(d2&&!d1&&!e2)throw new Say('nofx','This one is wired differently from an Arduboy FX or FX-C, like some home-built ones, so the games wouldn\'t run on it.');
+ return d1&&!d2&&!e2?'FX':e2&&!d1&&!d2?'FX-C':null;
+}
+/* say hello, and check it's an Arduboy with a games chip. Gives the open line and which Arduboy it is */
+async function hello(port){
  const L=new Line(port);await L.open();
  try{
   /* is it an Arduboy with a games chip? */
@@ -62,7 +75,12 @@ async function putOn(port,cart,step){
   const bits=(b[2]>>4)*10+(b[2]&15)+6;                             // how big it is. Bigger chips count in their own way
   if(a.join()!==b.join()||[0,255].includes(b[0])||bits<22||bits>30)throw new Say('nofx','I couldn\'t find the chip that holds the games. It needs to be an Arduboy FX or FX-C.');
   await L.ask([C('x'),0xC0]);                                  // lights off, buttons off, so a press can't get in the way
-  const N=CART.size/BLOCK;
+  const kind=await which(L);say('it is',kind||'not sure');return{L,kind};
+ }catch(e){await L.close();throw e}
+}
+async function putOn(L,cart,step){
+ try{
+  const N=SIZE/BLOCK;
   /* the first block, with the start screen, goes last, so the new menu only shows up once all the games behind it are there */
   for(let k=0;k<N;k++){
    const n=(k+1)%N,want=cart.subarray(n*BLOCK,(n+1)*BLOCK);

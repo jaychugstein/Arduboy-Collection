@@ -72,6 +72,7 @@ This page doesn't make a backup. If you want one:
 ## Good to know
 
 - It needs an **Arduboy FX or FX-C**. The first Arduboy doesn't have the chip that holds lots of games.
+- **FX or FX-C? You don't have to know.** They're wired a little differently inside, so there are two versions of the collection. The page checks which Arduboy you have and puts the right one on.
 - The page checks every part after copying it, and copies it again if anything's wrong.
 - If it stops halfway, the part that starts your Arduboy isn't touched. Switch it off and on, and do it again.
 - It can't find your Arduboy? Try another USB cable, because some only charge. Then hold **down** while you switch it on.
@@ -80,7 +81,9 @@ This page doesn't make a backup. If you want one:
 
 | File | What's in it |
 | --- | --- |
-| `collection.bin` | The whole collection, as one file. It also works with other Arduboy cart tools |
+| `collection.bin` | The whole collection for the **FX-C**, as one file. It also works with other Arduboy cart tools |
+| `collection-fx.bin` | The same collection for the **FX** |
+| `tools/make-fx.py` | Makes the FX file from the FX-C one |
 | `install.js` | Talks to the Arduboy over USB |
 | `index.html` | The page |
 | `opener.bin` | The start-up animation, one picture after another |
