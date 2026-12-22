@@ -1,7 +1,7 @@
 /* Puts the Jay Chugstein Collection on an Arduboy FX or FX-C over USB. By Jay Chugstein. SPDX-License-Identifier: MIT
    It talks to the Arduboy's own menu program (Mr.Blinky's Cathy3K) and only writes to the chip that holds the games.
    That menu program is never touched, so if this is cut short, you can always just run it again. */
-const CART={file:'collection.bin',size:4194304,sha:'bddb143ccd6cf335448c162a434455b25bc97a136eda0691fdde580f437983af'};
+const CART={file:'collection.bin',size:4194304,sha:'bf73d500642f0151c2c6de74769fd974e99e7a4aaf918735ac9b94d5cdc55811'};
 const BLOCK=65536,C=s=>s.charCodeAt(0),LOG=[];
 /* [maker, the number while it's showing its menu, the number while it's playing a game] */
 const KINDS=[[0x2341,0x0036,0x8036],[0x2A03,0x0036,0x8036],[0x2341,0x0037,0x8037],[0x2A03,0x0037,0x8037],[0x2341,0x0237,0x8237],[0x1B4F,0x9205,0x9206],[0x239A,0x000E,0x800E]];
@@ -42,7 +42,7 @@ class Line{
 const at=p=>[C('A'),p>>8,p&255];
 
 async function getCart(onPart){
- const r=await fetch(CART.file);if(!r.ok)throw new Say('net','The games didn\'t download.');
+ const r=await fetch(CART.file+'?v='+CART.sha.slice(0,8));if(!r.ok)throw new Say('net','The games didn\'t download.');
  const rd=r.body.getReader(),out=new Uint8Array(CART.size);let n=0;
  for(;;){const{value,done}=await rd.read();if(done)break;if(n+value.length>CART.size)throw new Say('net','The games didn\'t download properly.');out.set(value,n);n+=value.length;onPart(n/CART.size)}
  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out))].map(b=>b.toString(16).padStart(2,'0')).join('');
